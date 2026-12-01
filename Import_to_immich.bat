@@ -11,16 +11,16 @@ setlocal EnableExtensions
 ::   automatically stacking RAW + JPEG pairs with the JPEG as the cover image.
 ::
 :: WORKFLOW:
-::   1. User copies media from camera SD card into: .\Camera Dump\
+::   1. User copies media from camera SD card into: C:\Users\siddh\Pictures\Camera Dump\
 ::   2. User runs this script (double-click or CLI).
 ::   3. Script validates prerequisites and uploads + stacks in a single pass.
 ::   4. User verifies the upload in Immich before clearing "Camera Dump".
 ::
-:: FILES (all relative to this script's directory, %~dp0):
-::   - Import_to_immich.bat : This launcher script.
-::   - immich.properties    : Local properties file holding API_KEY (gitignored).
-::   - immich-go.exe        : Immich CLI uploader (tested on v0.32.0).
-::   - Camera Dump\         : Staging folder for SD card dumps (recursive).
+:: FILES:
+::   - Import_to_immich.bat : This launcher script (in %~dp0).
+::   - immich.properties    : Local properties file holding API_KEY (gitignored, in %~dp0).
+::   - immich-go.exe        : Immich CLI uploader (tested on v0.32.0, in %~dp0).
+::   - Camera Dump\         : Staging folder for SD card dumps (C:\Users\siddh\Pictures\Camera Dump).
 ::
 :: WHY SINGLE-PASS (NO SEPARATE "immich-go stack" STEP):
 ::   Previously, this script ran `upload from-folder` followed by `stack`.
@@ -51,7 +51,7 @@ cd /d "%~dp0"
 :: ==========================================
 set "IMMICH_URL=http://10.0.40.2:8080"
 set "PROPERTIES_FILE=immich.properties"
-set "TARGET_FOLDER=Camera Dump"
+set "TARGET_FOLDER=C:\Users\siddh\Pictures\Camera Dump"
 set "CONCURRENT_TASKS=2"
 :: ==========================================
 
@@ -79,7 +79,7 @@ if not exist "immich-go.exe" (
 )
 
 if not exist "%TARGET_FOLDER%\" (
-    echo [ERROR] Folder "%TARGET_FOLDER%" was not found in: %~dp0
+    echo [ERROR] Folder not found: "%TARGET_FOLDER%"
     pause
     exit /b 1
 )
