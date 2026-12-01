@@ -52,6 +52,7 @@ cd /d "%~dp0"
 set "IMMICH_URL=http://10.0.40.2:8080"
 set "PROPERTIES_FILE=immich.properties"
 set "TARGET_FOLDER=C:\Users\siddh\Pictures\Camera Dump"
+set "LOG_FILE=immich-go.log"
 set "CONCURRENT_TASKS=2"
 :: ==========================================
 
@@ -97,20 +98,22 @@ echo ==========================================
 immich-go.exe upload from-folder ^
     "--server=%IMMICH_URL%" ^
     "--api-key=%API_KEY%" ^
+    "--log-file=%LOG_FILE%" ^
     --concurrent-tasks=%CONCURRENT_TASKS% ^
     --pause-immich-jobs=false ^
     --on-errors=continue ^
     --manage-raw-jpeg=StackCoverJPG ^
     "%TARGET_FOLDER%"
 
-if errorlevel 1 (
+set "UPLOAD_EXIT=%ERRORLEVEL%"
+if %UPLOAD_EXIT% neq 0 (
     echo.
     echo ==========================================
-    echo  [ERROR] Upload finished with errors ^(exit code %ERRORLEVEL%^).
-    echo  Check the immich-go log before clearing "%TARGET_FOLDER%".
+    echo  [ERROR] Upload finished with errors ^(exit code %UPLOAD_EXIT%^).
+    echo  Check "%~dp0%LOG_FILE%" before clearing "%TARGET_FOLDER%".
     echo ==========================================
     pause
-    exit /b %ERRORLEVEL%
+    exit /b %UPLOAD_EXIT%
 )
 
 echo.

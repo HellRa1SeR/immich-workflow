@@ -45,7 +45,7 @@ After `Import_to_immich.bat` finishes, follow this checklist before deleting any
 
 1. **Check the script result**
    - Confirm the window ends with `All done!` and no errors.
-   - If it reports `Upload finished with errors`, do **not** clear `Camera Dump` or the SD card yet—check the `immich-go` log output, fix the issue (e.g., network/server unreachable), and re-run the script (already-uploaded files will be skipped as duplicates).
+   - If it reports `Upload finished with errors`, do **not** clear `Camera Dump` or the SD card yet—check `immich-go.log` in the script directory, fix the issue (e.g., network/server unreachable), and re-run the script (already-uploaded files will be skipped as duplicates).
 2. **Verify in Immich**
    - Open your Immich web UI (`http://10.0.40.2:8080`).
    - Confirm the expected number of new photos and videos appear in your timeline.
