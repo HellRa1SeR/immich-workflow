@@ -1,0 +1,2 @@
+# Copy this file to immich.properties and fill in your Immich API key.
+API_KEY=your_immich_api_key_here
