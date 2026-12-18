@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions
+setlocal EnableExtensions EnableDelayedExpansion
 
 :: ============================================================================
 :: README - Immich Camera Import Script (Import_to_immich.bat)
@@ -92,29 +92,67 @@ if errorlevel 1 (
     exit /b 0
 )
 
-echo ==========================================
-echo  Uploading and stacking RAW+JPEG pairs from "%TARGET_FOLDER%"...
-echo ==========================================
-immich-go.exe upload from-folder ^
-    "--server=%IMMICH_URL%" ^
-    "--api-key=%API_KEY%" ^
-    "--log-file=%LOG_FILE%" ^
-    --concurrent-tasks=%CONCURRENT_TASKS% ^
-    --pause-immich-jobs=false ^
-    --on-errors=continue ^
-    --manage-raw-jpeg=StackCoverJPG ^
-    --folder-as-album=PATH ^
-    "%TARGET_FOLDER%"
+set "HAS_ROOT_FILES=0"
+dir /b /a-d "%TARGET_FOLDER%" >nul 2>&1
+if not errorlevel 1 set "HAS_ROOT_FILES=1"
 
-set "UPLOAD_EXIT=%ERRORLEVEL%"
-if %UPLOAD_EXIT% neq 0 (
-    echo.
+set "SUBFOLDERS="
+for /d %%D in ("%TARGET_FOLDER%\*") do (
+    set "SUBFOLDERS=!SUBFOLDERS! "%%~fD""
+)
+
+if "%HAS_ROOT_FILES%"=="1" (
     echo ==========================================
-    echo  [ERROR] Upload finished with errors ^(exit code %UPLOAD_EXIT%^).
-    echo  Check "%~dp0%LOG_FILE%" before clearing "%TARGET_FOLDER%".
+    echo  Uploading root files from "%TARGET_FOLDER%" ^(no album^)...
     echo ==========================================
-    pause
-    exit /b %UPLOAD_EXIT%
+    immich-go.exe upload from-folder ^
+        "--server=%IMMICH_URL%" ^
+        "--api-key=%API_KEY%" ^
+        "--log-file=%LOG_FILE%" ^
+        --concurrent-tasks=%CONCURRENT_TASKS% ^
+        --pause-immich-jobs=false ^
+        --on-errors=continue ^
+        --manage-raw-jpeg=StackCoverJPG ^
+        --recursive=false ^
+        "%TARGET_FOLDER%"
+
+    set "UPLOAD_EXIT=!ERRORLEVEL!"
+    if !UPLOAD_EXIT! neq 0 (
+        echo.
+        echo ==========================================
+        echo  [ERROR] Root upload finished with errors ^(exit code !UPLOAD_EXIT!^).
+        echo  Check "%~dp0%LOG_FILE%" before clearing "%TARGET_FOLDER%".
+        echo ==========================================
+        pause
+        exit /b !UPLOAD_EXIT!
+    )
+)
+
+if defined SUBFOLDERS (
+    echo ==========================================
+    echo  Uploading subfolders from "%TARGET_FOLDER%" ^(nested folders as albums^)...
+    echo ==========================================
+    immich-go.exe upload from-folder ^
+        "--server=%IMMICH_URL%" ^
+        "--api-key=%API_KEY%" ^
+        "--log-file=%LOG_FILE%" ^
+        --concurrent-tasks=%CONCURRENT_TASKS% ^
+        --pause-immich-jobs=false ^
+        --on-errors=continue ^
+        --manage-raw-jpeg=StackCoverJPG ^
+        --folder-as-album=PATH ^
+        !SUBFOLDERS!
+
+    set "UPLOAD_EXIT=!ERRORLEVEL!"
+    if !UPLOAD_EXIT! neq 0 (
+        echo.
+        echo ==========================================
+        echo  [ERROR] Subfolder upload finished with errors ^(exit code !UPLOAD_EXIT!^).
+        echo  Check "%~dp0%LOG_FILE%" before clearing "%TARGET_FOLDER%".
+        echo ==========================================
+        pause
+        exit /b !UPLOAD_EXIT!
+    )
 )
 
 echo.
