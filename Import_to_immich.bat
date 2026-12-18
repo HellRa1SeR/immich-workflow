@@ -103,6 +103,7 @@ immich-go.exe upload from-folder ^
     --pause-immich-jobs=false ^
     --on-errors=continue ^
     --manage-raw-jpeg=StackCoverJPG ^
+    --folder-as-album=PATH ^
     "%TARGET_FOLDER%"
 
 set "UPLOAD_EXIT=%ERRORLEVEL%"
