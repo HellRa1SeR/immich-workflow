@@ -141,6 +141,7 @@ if defined SUBFOLDERS (
         --on-errors=continue ^
         --manage-raw-jpeg=StackCoverJPG ^
         --folder-as-album=PATH ^
+        "--album-path-joiner= - " ^
         !SUBFOLDERS!
 
     set "UPLOAD_EXIT=!ERRORLEVEL!"
